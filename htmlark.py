@@ -199,7 +199,9 @@ def convert_page(page_path: str, parser: str='auto',
 
     # Convert the linked resources
     for tag in tags:
-        tag_url = tag['href'] if tag.name == 'link' else tag['src']
+        tag_url = tag.get('href' if tag.name == 'link' else 'src')
+        if not tag_url or not tag_url.strip():
+            continue
         try:
             # BUG: doesn't work if using relative remote URLs in a local file
             fullpath = urljoin(page_path, tag_url)

@@ -14,6 +14,14 @@ requests_available = True if requests_spec else False
 class TestHTMLArk(unittest.TestCase):  # NOQA
     """Test HTMLArk module."""
 
+    def test_empty_image_src(self):
+        from unittest.mock import patch
+        page = b'<html><body><img src=""><img src=" "><img></body></html>'
+        with patch.object(htmlark, '_get_resource', return_value=('text/html', page)) as get:
+            result = htmlark.convert_page('page.html', parser='html.parser')
+        self.assertNotIn('data:', result)
+        get.assert_called_once_with('page.html')
+
     def test_make_data_uri(self):
         """Test functionality of data URI creation."""
         samplestring = b"TEST DATA"
